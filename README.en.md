@@ -1,8 +1,8 @@
-# Night Kyiv: a Garmin watch face and air-raid alert widget
+# Kyiv Alert for Garmin: an air-raid alert map and the Night Kyiv watch face
 
 [Українська версія](README.md)
 
-Two apps for the Garmin Forerunner 970: a watch face with a Kyiv skyline that follows the real position of the sun, and a widget with a live air-raid alert map.
+Two apps for the Garmin Forerunner 970: a widget with a live map of air-raid alerts and targets around Kyiv, and a watch face that shows the alert state over a city skyline following the real position of the sun.
 
 | Day | Night, daily goal reached | Alert in Kyiv |
 |:---:|:---:|:---:|
@@ -19,16 +19,16 @@ Two apps for the Garmin Forerunner 970: a watch face with a Kyiv skyline that fo
 
 ## Features
 
+**Widget**
+- Separate states for Kyiv, the seven raions of Kyiv Oblast and five neighbouring oblasts, with yellow and red levels.
+- Targets on the map with type, heading and distance to the centre of Kyiv.
+- START changes the zoom; UP and DOWN switch between the map, legend and help pages.
+
 **Watch face**
 - Day, twilight and night computed on the watch from the sun's position over Kyiv, plus the real moon phase.
 - At night the windows light up once the daily step or floor goal is met. The yellow ring shows step progress.
 - A small oblast map with a separate dot for Kyiv, and a full-screen map during an alert in Kyiv.
 - A fully black screen at rest to save battery.
-
-**Widget**
-- Separate states for Kyiv, the seven raions of Kyiv Oblast and five neighbouring oblasts, with yellow and red levels.
-- Targets on the map with type, heading and distance to the centre of Kyiv.
-- START changes the zoom; UP and DOWN switch between the map, legend and help pages.
 
 ## How it works
 
@@ -77,3 +77,7 @@ Only the Forerunner 970 (454×454) is supported, and the interface is in Ukraini
 ## Credits
 
 Alerts, targets and boundaries: [NEPTUN](https://neptun.in.ua/). Font: Roboto Condensed, SIL OFL 1.1 (`tools/fonts/LICENSE.txt`).
+
+## License
+
+The code is released under the [MIT License](LICENSE). The font and NEPTUN data are covered by their own terms.
