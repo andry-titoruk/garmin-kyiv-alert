@@ -1,0 +1,13 @@
+# Ключ розробника Garmin: ніколи не комітити
+developer_key*
+*.der
+*.pem
+.env*
+# Збірка
+bin/
+gen/
+*.prg
+*.iq
+*.prg.debug.xml
+__pycache__/
+.DS_Store

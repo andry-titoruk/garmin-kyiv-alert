@@ -1,0 +1,5 @@
+<fonts>
+    <font id="Mid" filename="mid.fnt" antialias="true"/>
+    <font id="Text" filename="text.fnt" antialias="true" scope="glance"/>
+    <font id="Small" filename="small.fnt" antialias="true" scope="glance"/>
+</fonts>
