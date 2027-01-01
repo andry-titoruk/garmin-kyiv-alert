@@ -3,17 +3,20 @@ import Toybox.Communications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
+import Toybox.Time;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-(:glance)
+(:background, :glance)
 class WidgetApp extends Application.AppBase {
     function initialize() { AppBase.initialize(); }
+    function getServiceDelegate() as [System.ServiceDelegate] { return [new WidgetService()]; }
     function getInitialView() as [Views] or [Views, InputDelegates] {
+        Schedule.start();
         var v = new AlertView();
         return [v, new AlertDelegate(v)];
     }
-    function getGlanceView() as [GlanceView] or [GlanceView, GlanceViewDelegate] or Null { return [new AlertGlance()]; }
+    function getGlanceView() as [GlanceView] or [GlanceView, GlanceViewDelegate] or Null { Schedule.start(); return [new AlertGlance()]; }
 }
 
 (:glance)
@@ -21,7 +24,7 @@ class Fetcher {
     var failed as Boolean = false;
     function fetch() as Void {
         if (Config.ALERT_URL.length() == 0) { failed = true; return; }
-        Communications.makeWebRequest(Config.ALERT_URL, null, {
+        Communications.makeWebRequest(Config.ALERT_URL, { "from" => "widget" }, {
             :method => Communications.HTTP_REQUEST_METHOD_GET,
             :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
         }, method(:onData));
@@ -29,7 +32,9 @@ class Fetcher {
     function onData(code as Number, data as Dictionary or String or Null) as Void {
         failed = !(code == 200 && data instanceof Dictionary);
         if (!failed) {
-            Application.Storage.setValue("alert", data as Dictionary<Application.PropertyKeyType, Application.PropertyValueType>);
+            Publisher.save(data as Dictionary, "віджет");
+        } else {
+            Publisher.log([Time.now().value(), "віджет", code, "ні"]);
         }
         WatchUi.requestUpdate();
     }
@@ -68,6 +73,7 @@ class AlertView extends WatchUi.View {
     private var _f as Fetcher = new Fetcher();
     private var _page as Number = 0;
     private var _zoom as Boolean = false;
+    private var _detail as Number = -1;
     private var _timer as Timer.Timer = new Timer.Timer();
     private var _mid as FontType;
     private var _text as FontType;
@@ -83,23 +89,53 @@ class AlertView extends WatchUi.View {
         _timer.start(method(:refresh), 30000, true);
     }
     function onHide() as Void { _timer.stop(); }
-    // UP і DOWN або свайп: мапа, позначки, довідка
+    // UP і DOWN або свайп: мапа, позначки, довідка; у докладній довідці її сторінки
     function turn(step as Number) as Void {
+        if (_detail >= 0) {
+            _detail = _detail == 3 ? 0 : (_detail + step + 3) % 3;
+            WatchUi.requestUpdate();
+            return;
+        }
         _page = (_page + step + 3) % 3;
-        WatchUi.requestUpdate();
+        refresh();
     }
-    // START або дотик: область чи наближений Київ
-    function toggleZoom() as Void {
+    // START або дотик: на мапі масштаб, на довідці докладні сторінки
+    function select() as Void {
+        if (_page == 2) {
+            _detail = _detail < 0 ? 0 : -1;
+            WatchUi.requestUpdate();
+            return;
+        }
         if (_page != 0) { return; }
         _zoom = !_zoom;
         refresh();
     }
+    // Утримання UP на «Довідці»: прихований журнал передач
+    function journal() as Boolean {
+        if (_page != 2) { return false; }
+        _detail = 3;
+        WatchUi.requestUpdate();
+        return true;
+    }
+    // BACK закриває докладну довідку, а з інших сторінок виходить із віджета
+    function back() as Boolean {
+        if (_detail < 0) { return false; }
+        _detail = -1;
+        WatchUi.requestUpdate();
+        return true;
+    }
     function refresh() as Void {
-        _f.fetch();
+        // На довідкових сторінках дані не потрібні
+        if (_page == 0) { _f.fetch(); }
         WatchUi.requestUpdate();
     }
     function onUpdate(dc as Dc) as Void {
         dc.setAntiAlias(true);
+        if (_detail >= 0) {
+            HelpDraw.detail(dc, _detail, _text, _small);
+            if (_detail < 3) { HelpDraw.dots(dc, _detail); }
+            return;
+        }
         if (_page == 1) { HelpDraw.icons(dc, _text, _small); }
         if (_page == 2) { HelpDraw.info(dc, _text, _small); }
         if (_page == 0) { map(dc); }
@@ -109,6 +145,7 @@ class AlertView extends WatchUi.View {
         var c = System.getClockTime();
         var d = AlertState.load();
         AlertDraw.screen(dc, c.hour.format("%02d") + ":" + c.min.format("%02d"), d, _zoom, _mid, _text, _small);
+        HelpDraw.hint(dc, HelpDraw.START, 203);
     }
 }
 
@@ -117,5 +154,7 @@ class AlertDelegate extends WatchUi.BehaviorDelegate {
     function initialize(v as AlertView) { BehaviorDelegate.initialize(); _v = v; }
     function onNextPage() as Boolean { _v.turn(1); return true; }
     function onPreviousPage() as Boolean { _v.turn(-1); return true; }
-    function onSelect() as Boolean { _v.toggleZoom(); return true; }
+    function onSelect() as Boolean { _v.select(); return true; }
+    function onMenu() as Boolean { return _v.journal(); }
+    function onBack() as Boolean { return _v.back(); }
 }

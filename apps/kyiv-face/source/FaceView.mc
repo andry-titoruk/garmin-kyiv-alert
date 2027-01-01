@@ -14,7 +14,16 @@ class FaceView extends WatchUi.WatchFace {
     private var _small as FontType;
     private var _sleep as Boolean = false;
     private var _scene as BufferedBitmapReference?;
-    private var _key as String = "";
+    private var _bufferReady as Boolean = false;
+    private var _dirty as Boolean = true;
+    private var _minute as Number = -1;
+    private var _clock as String = "";
+    private var _date as String = "";
+    private var _data as Dictionary? = null;
+    private var _alert as Number = 0;
+    private var _sun as Array = [0.0, true, 0.0];
+    private var _moon as Float = 0.0;
+    private var _met as Boolean = false;
 
     function initialize() {
         WatchFace.initialize();
@@ -58,53 +67,71 @@ class FaceView extends WatchUi.WatchFace {
             dc.clear();
             return;
         }
-        var now = Time.now();
-        var g = Gregorian.info(now, Time.FORMAT_SHORT);
         var clock = System.getClockTime();
-        var hour = clock.hour;
-        if (!System.getDeviceSettings().is24Hour) { hour = hour % 12 == 0 ? 12 : hour % 12; }
-        var time = hour.format("%02d") + ":" + clock.min.format("%02d");
-        var days = ["нд", "пн", "вт", "ср", "чт", "пт", "сб"];
-        var months = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
-        var date = days[(g.day_of_week as Number) - 1] + ", " + g.day + " " + months[(g.month as Number) - 1];
-
-        var data = AlertState.load();
-        var alert = AlertState.code(data);
-
-        dc.setAntiAlias(true);
-        if (alert >= 3) {
-            AlertDraw.screen(dc, time, data, false, _mid, _text, _small);
-            return;
+        var minute = clock.hour * 60 + clock.min;
+        if (_dirty || minute != _minute) {
+            _dirty = false;
+            _minute = minute;
+            _bufferReady = false;
+            prepare(clock);
         }
+        dc.setAntiAlias(true);
+        background(dc);
+        if (_alert >= 3) { return; }
 
-        var sun = Solar.state(now.value());
         var am = ActivityMonitor.getInfo();
-        var met = goalMet(am, clock.hour, sun[1] as Boolean);
-        scene(dc, sun, Solar.moon(now.value()), met, time + met);
-
         var steps = am.steps != null ? am.steps : 0;
         var goal = am.stepGoal != null && am.stepGoal > 0 ? am.stepGoal : 10000;
         Scene.ring(dc, steps.toFloat() / goal);
-        Scene.info(dc, time, date, pulse(), steps.toString(), System.getSystemStats().battery.toNumber(), alert, AlertState.region(data, 0), _time, _text, _small);
+        Scene.live(dc, pulse(), steps.toString(), System.getSystemStats().battery.toNumber(), _text, _small);
     }
 
-    // Панорама малюється раз на хвилину в буфер, щоб берегти батарею
-    private function scene(dc as Dc, sun as Array, moon as Float, met as Boolean, key as String) as Void {
+    // Нові дані з фону: перечитати сховище під час наступного кадру
+    function invalidate() as Void { _dirty = true; }
+
+    // Усе, що змінюється не частіше ніж раз на хвилину
+    private function prepare(clock as System.ClockTime) as Void {
+        var now = Time.now();
+        var g = Gregorian.info(now, Time.FORMAT_SHORT);
+        var hour = clock.hour;
+        if (!System.getDeviceSettings().is24Hour) { hour = hour % 12 == 0 ? 12 : hour % 12; }
+        _clock = hour.format("%02d") + ":" + clock.min.format("%02d");
+        var days = ["нд", "пн", "вт", "ср", "чт", "пт", "сб"];
+        var months = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
+        _date = days[(g.day_of_week as Number) - 1] + ", " + g.day + " " + months[(g.month as Number) - 1];
+        _data = AlertState.load();
+        _alert = AlertState.code(_data);
+        _sun = Solar.state(now.value());
+        _moon = Solar.moon(now.value());
+        _met = goalMet(ActivityMonitor.getInfo(), clock.hour, _sun[1] as Boolean);
+    }
+
+    private function paint(dc as Dc) as Void {
+        if (_alert >= 3) {
+            AlertDraw.screen(dc, _clock, _data, false, _mid, _text, _small);
+            return;
+        }
+        Scene.draw(dc, _sun, _moon, _met);
+        Scene.fixed(dc, _clock, _date, _alert, AlertState.region(_data, 0), _time, _text, _small);
+    }
+
+    // Панорама або мапа тривоги зберігається в буфері, щоб берегти батарею
+    private function background(dc as Dc) as Void {
         var bmp = _scene != null ? _scene.get() as BufferedBitmap? : null;
         if (bmp == null) {
             _scene = Graphics.createBufferedBitmap({ :width => 454, :height => 454 });
             bmp = _scene.get() as BufferedBitmap?;
-            _key = "";
+            _bufferReady = false;
         }
         if (bmp == null) {
-            Scene.draw(dc, sun, moon, met);
+            paint(dc);
             return;
         }
-        if (!key.equals(_key)) {
+        if (!_bufferReady) {
             var b = bmp.getDc();
             b.setAntiAlias(true);
-            Scene.draw(b, sun, moon, met);
-            _key = key;
+            paint(b);
+            _bufferReady = true;
         }
         dc.drawBitmap(0, 0, bmp);
     }

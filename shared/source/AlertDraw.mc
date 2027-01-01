@@ -151,7 +151,9 @@ module AlertDraw {
     function free(x as Float, y as Float) as Boolean {
         var dx = x - 227;
         var dy = y - 227;
-        if (dx * dx + dy * dy > 190 * 190) { return false; }
+        // Праворуч угорі місце для смуги біля START (HelpDraw.hint)
+        var max = dx > 120 && dy < -25 && dy > -150 ? 166 : 190;
+        if (dx * dx + dy * dy > max * max) { return false; }
         if (y > 276 && dx.abs() < 165) { return false; }
         return !(y < 100 && dx.abs() < 95);
     }

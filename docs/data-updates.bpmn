@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="defs" targetNamespace="urn:kyiv-alert:data-updates">
+<bpmn:collaboration id="C">
+<bpmn:participant id="P_widget" name="Віджет «Тривога Київ»" processRef="Widget"/>
+<bpmn:participant id="P_server" name="Сервер kyiv-alert (дані NEPTUN)"/>
+<bpmn:participant id="P_face" name="Циферблат «Нічний Київ»" processRef="Face"/>
+<bpmn:messageFlow id="m0" name="запит" sourceRef="w_get" targetRef="P_server"/>
+<bpmn:messageFlow id="m1" name="стани й цілі" sourceRef="P_server" targetRef="w_get"/>
+<bpmn:messageFlow id="m2" name="запит" sourceRef="f_get" targetRef="P_server"/>
+<bpmn:messageFlow id="m3" name="стани й цілі" sourceRef="P_server" targetRef="f_get"/>
+<bpmn:messageFlow id="m4" name="стани й цілі" sourceRef="w_pub" targetRef="f_msg"/>
+</bpmn:collaboration>
+<bpmn:process id="Widget" isExecutable="false">
+<bpmn:startEvent id="w_timer" name="Кожні 5 хв (:00, :05, :10…)"><bpmn:outgoing>s0</bpmn:outgoing><bpmn:timerEventDefinition><bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/PT5M</bpmn:timeCycle></bpmn:timerEventDefinition></bpmn:startEvent>
+<bpmn:startEvent id="w_open" name="Відкрито мапу або короткий перегляд"><bpmn:outgoing>s3</bpmn:outgoing></bpmn:startEvent>
+<bpmn:exclusiveGateway id="w_phone" name="Телефон поруч?"><bpmn:incoming>s0</bpmn:incoming><bpmn:outgoing>s1</bpmn:outgoing><bpmn:outgoing>s2</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="w_no" name="Запиту немає"><bpmn:incoming>s1</bpmn:incoming></bpmn:endEvent>
+<bpmn:exclusiveGateway id="w_join"><bpmn:incoming>s2</bpmn:incoming><bpmn:incoming>s3</bpmn:incoming><bpmn:incoming>s12</bpmn:incoming><bpmn:outgoing>s4</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:task id="w_get" name="Запитати свіжі дані"><bpmn:incoming>s4</bpmn:incoming><bpmn:outgoing>s5</bpmn:outgoing></bpmn:task>
+<bpmn:exclusiveGateway id="w_ok" name="Дані отримано?"><bpmn:incoming>s5</bpmn:incoming><bpmn:outgoing>s6</bpmn:outgoing><bpmn:outgoing>s7</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:task id="w_pub" name="Зберегти й передати циферблату"><bpmn:incoming>s6</bpmn:incoming><bpmn:outgoing>s8</bpmn:outgoing></bpmn:task>
+<bpmn:exclusiveGateway id="w_join2"><bpmn:incoming>s7</bpmn:incoming><bpmn:incoming>s8</bpmn:incoming><bpmn:outgoing>s9</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:exclusiveGateway id="w_still" name="Мапа відкрита?"><bpmn:incoming>s9</bpmn:incoming><bpmn:outgoing>s10</bpmn:outgoing><bpmn:outgoing>s11</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:intermediateCatchEvent id="w_wait" name="30 секунд"><bpmn:incoming>s11</bpmn:incoming><bpmn:outgoing>s12</bpmn:outgoing><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT30S</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>
+<bpmn:endEvent id="w_end" name="Чекаємо наступної події"><bpmn:incoming>s10</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="s0" sourceRef="w_timer" targetRef="w_phone"/>
+<bpmn:sequenceFlow id="s1" name="ні" sourceRef="w_phone" targetRef="w_no"/>
+<bpmn:sequenceFlow id="s2" name="так" sourceRef="w_phone" targetRef="w_join"/>
+<bpmn:sequenceFlow id="s3" sourceRef="w_open" targetRef="w_join"/>
+<bpmn:sequenceFlow id="s4" sourceRef="w_join" targetRef="w_get"/>
+<bpmn:sequenceFlow id="s5" sourceRef="w_get" targetRef="w_ok"/>
+<bpmn:sequenceFlow id="s6" name="так" sourceRef="w_ok" targetRef="w_pub"/>
+<bpmn:sequenceFlow id="s7" name="ні: лишаються попередні дані" sourceRef="w_ok" targetRef="w_join2"/>
+<bpmn:sequenceFlow id="s8" sourceRef="w_pub" targetRef="w_join2"/>
+<bpmn:sequenceFlow id="s9" sourceRef="w_join2" targetRef="w_still"/>
+<bpmn:sequenceFlow id="s10" name="ні" sourceRef="w_still" targetRef="w_end"/>
+<bpmn:sequenceFlow id="s11" name="так" sourceRef="w_still" targetRef="w_wait"/>
+<bpmn:sequenceFlow id="s12" sourceRef="w_wait" targetRef="w_join"/>
+</bpmn:process>
+<bpmn:process id="Face" isExecutable="false">
+<bpmn:laneSet id="LS"><bpmn:lane id="L_data" name="Отримання даних"><bpmn:flowNodeRef>f_timer</bpmn:flowNodeRef><bpmn:flowNodeRef>f_old</bpmn:flowNodeRef><bpmn:flowNodeRef>f_fresh</bpmn:flowNodeRef><bpmn:flowNodeRef>f_phone</bpmn:flowNodeRef><bpmn:flowNodeRef>f_no</bpmn:flowNodeRef><bpmn:flowNodeRef>f_get</bpmn:flowNodeRef><bpmn:flowNodeRef>f_ok</bpmn:flowNodeRef><bpmn:flowNodeRef>f_keep</bpmn:flowNodeRef><bpmn:flowNodeRef>f_msg</bpmn:flowNodeRef><bpmn:flowNodeRef>f_save</bpmn:flowNodeRef><bpmn:flowNodeRef>f_end</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="L_show" name="Показ"><bpmn:flowNodeRef>d_start</bpmn:flowNodeRef><bpmn:flowNodeRef>d_on</bpmn:flowNodeRef><bpmn:flowNodeRef>d_stale</bpmn:flowNodeRef><bpmn:flowNodeRef>d_alert</bpmn:flowNodeRef><bpmn:flowNodeRef>d_black</bpmn:flowNodeRef><bpmn:flowNodeRef>d_grey</bpmn:flowNodeRef><bpmn:flowNodeRef>d_small</bpmn:flowNodeRef><bpmn:flowNodeRef>d_map</bpmn:flowNodeRef><bpmn:flowNodeRef>d_end</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+<bpmn:startEvent id="f_timer" name="Кожні 5 хв"><bpmn:outgoing>s13</bpmn:outgoing><bpmn:timerEventDefinition><bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/PT5M</bpmn:timeCycle></bpmn:timerEventDefinition></bpmn:startEvent>
+<bpmn:exclusiveGateway id="f_old" name="Віджет передає дані?"><bpmn:incoming>s13</bpmn:incoming><bpmn:outgoing>s14</bpmn:outgoing><bpmn:outgoing>s15</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="f_fresh" name="Запит не потрібен"><bpmn:incoming>s14</bpmn:incoming></bpmn:endEvent>
+<bpmn:exclusiveGateway id="f_phone" name="Телефон поруч?"><bpmn:incoming>s15</bpmn:incoming><bpmn:outgoing>s16</bpmn:outgoing><bpmn:outgoing>s17</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="f_no" name="Запиту немає"><bpmn:incoming>s16</bpmn:incoming></bpmn:endEvent>
+<bpmn:task id="f_get" name="Запитати дані самостійно"><bpmn:incoming>s17</bpmn:incoming><bpmn:outgoing>s18</bpmn:outgoing></bpmn:task>
+<bpmn:exclusiveGateway id="f_ok" name="Дані отримано?"><bpmn:incoming>s18</bpmn:incoming><bpmn:outgoing>s19</bpmn:outgoing><bpmn:outgoing>s20</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="f_keep" name="Лишаються попередні дані"><bpmn:incoming>s19</bpmn:incoming></bpmn:endEvent>
+<bpmn:startEvent id="f_msg" name="Надійшли дані віджета"><bpmn:outgoing>s21</bpmn:outgoing><bpmn:messageEventDefinition/></bpmn:startEvent>
+<bpmn:task id="f_save" name="Зберегти дані"><bpmn:incoming>s20</bpmn:incoming><bpmn:incoming>s21</bpmn:incoming><bpmn:outgoing>s22</bpmn:outgoing></bpmn:task>
+<bpmn:endEvent id="f_end" name="Дані оновлено"><bpmn:incoming>s22</bpmn:incoming></bpmn:endEvent>
+<bpmn:startEvent id="d_start" name="Нові дані, нова хвилина або екран активовано"><bpmn:outgoing>s23</bpmn:outgoing><bpmn:conditionalEventDefinition><bpmn:condition xsi:type="bpmn:tFormalExpression">нові дані, нова хвилина або екран активовано</bpmn:condition></bpmn:conditionalEventDefinition></bpmn:startEvent>
+<bpmn:exclusiveGateway id="d_on" name="Екран активний?"><bpmn:incoming>s23</bpmn:incoming><bpmn:outgoing>s24</bpmn:outgoing><bpmn:outgoing>s25</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:exclusiveGateway id="d_stale" name="Даним понад 15 хв або їх немає?"><bpmn:incoming>s25</bpmn:incoming><bpmn:outgoing>s26</bpmn:outgoing><bpmn:outgoing>s27</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:exclusiveGateway id="d_alert" name="Тривога в Києві?"><bpmn:incoming>s27</bpmn:incoming><bpmn:outgoing>s28</bpmn:outgoing><bpmn:outgoing>s29</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:task id="d_black" name="Чорний екран"><bpmn:incoming>s24</bpmn:incoming><bpmn:outgoing>s31</bpmn:outgoing></bpmn:task>
+<bpmn:task id="d_grey" name="Сіра мапа зі знаком «?»"><bpmn:incoming>s26</bpmn:incoming><bpmn:outgoing>s32</bpmn:outgoing></bpmn:task>
+<bpmn:task id="d_small" name="Панорама й мала мапа області"><bpmn:incoming>s28</bpmn:incoming><bpmn:outgoing>s33</bpmn:outgoing></bpmn:task>
+<bpmn:task id="d_map" name="Велика мапа тривоги"><bpmn:incoming>s29</bpmn:incoming><bpmn:outgoing>s30</bpmn:outgoing></bpmn:task>
+<bpmn:endEvent id="d_end" name="Показано"><bpmn:incoming>s30</bpmn:incoming><bpmn:incoming>s31</bpmn:incoming><bpmn:incoming>s32</bpmn:incoming><bpmn:incoming>s33</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="s13" sourceRef="f_timer" targetRef="f_old"/>
+<bpmn:sequenceFlow id="s14" name="так" sourceRef="f_old" targetRef="f_fresh"/>
+<bpmn:sequenceFlow id="s15" name="ні" sourceRef="f_old" targetRef="f_phone"/>
+<bpmn:sequenceFlow id="s16" name="ні" sourceRef="f_phone" targetRef="f_no"/>
+<bpmn:sequenceFlow id="s17" name="так" sourceRef="f_phone" targetRef="f_get"/>
+<bpmn:sequenceFlow id="s18" sourceRef="f_get" targetRef="f_ok"/>
+<bpmn:sequenceFlow id="s19" name="ні" sourceRef="f_ok" targetRef="f_keep"/>
+<bpmn:sequenceFlow id="s20" name="так" sourceRef="f_ok" targetRef="f_save"/>
+<bpmn:sequenceFlow id="s21" sourceRef="f_msg" targetRef="f_save"/>
+<bpmn:sequenceFlow id="s22" sourceRef="f_save" targetRef="f_end"/>
+<bpmn:sequenceFlow id="s23" sourceRef="d_start" targetRef="d_on"/>
+<bpmn:sequenceFlow id="s24" name="ні" sourceRef="d_on" targetRef="d_black"/>
+<bpmn:sequenceFlow id="s25" name="так" sourceRef="d_on" targetRef="d_stale"/>
+<bpmn:sequenceFlow id="s26" name="так" sourceRef="d_stale" targetRef="d_grey"/>
+<bpmn:sequenceFlow id="s27" name="ні" sourceRef="d_stale" targetRef="d_alert"/>
+<bpmn:sequenceFlow id="s28" name="ні" sourceRef="d_alert" targetRef="d_small"/>
+<bpmn:sequenceFlow id="s29" name="так" sourceRef="d_alert" targetRef="d_map"/>
+<bpmn:sequenceFlow id="s30" sourceRef="d_map" targetRef="d_end"/>
+<bpmn:sequenceFlow id="s31" sourceRef="d_black" targetRef="d_end"/>
+<bpmn:sequenceFlow id="s32" sourceRef="d_grey" targetRef="d_end"/>
+<bpmn:sequenceFlow id="s33" sourceRef="d_small" targetRef="d_end"/>
+</bpmn:process>
+<bpmndi:BPMNDiagram id="Dg"><bpmndi:BPMNPlane id="Pl" bpmnElement="C">
+<bpmndi:BPMNShape id="P_widget_di" bpmnElement="P_widget" isHorizontal="true"><dc:Bounds x="100" y="10" width="1200" height="360"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="P_server_di" bpmnElement="P_server" isHorizontal="true"><dc:Bounds x="460" y="400" width="260" height="60"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="P_face_di" bpmnElement="P_face" isHorizontal="true"><dc:Bounds x="100" y="500" width="1200" height="540"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L_data_di" bpmnElement="L_data" isHorizontal="true"><dc:Bounds x="130" y="500" width="1170" height="240"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L_show_di" bpmnElement="L_show" isHorizontal="true"><dc:Bounds x="130" y="740" width="1170" height="300"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_timer_di" bpmnElement="w_timer"><dc:Bounds x="202" y="172" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="165" y="214" width="110" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_open_di" bpmnElement="w_open"><dc:Bounds x="202" y="282" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="150" y="322" width="140" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_phone_di" bpmnElement="w_phone" isMarkerVisible="true"><dc:Bounds x="295" y="165" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="275" y="218" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_no_di" bpmnElement="w_no"><dc:Bounds x="302" y="67" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="212" y="78" width="85" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_join_di" bpmnElement="w_join" isMarkerVisible="true"><dc:Bounds x="405" y="165" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_get_di" bpmnElement="w_get"><dc:Bounds x="500" y="155" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_ok_di" bpmnElement="w_ok" isMarkerVisible="true"><dc:Bounds x="675" y="165" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="655" y="218" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_pub_di" bpmnElement="w_pub"><dc:Bounds x="790" y="155" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_join2_di" bpmnElement="w_join2" isMarkerVisible="true"><dc:Bounds x="955" y="165" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_still_di" bpmnElement="w_still" isMarkerVisible="true"><dc:Bounds x="1065" y="165" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1045" y="218" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_wait_di" bpmnElement="w_wait"><dc:Bounds x="1072" y="32" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1115" y="43" width="70" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w_end_di" bpmnElement="w_end"><dc:Bounds x="1192" y="172" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1160" y="214" width="100" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_timer_di" bpmnElement="f_timer"><dc:Bounds x="202" y="602" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="180" y="644" width="80" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_old_di" bpmnElement="f_old" isMarkerVisible="true"><dc:Bounds x="295" y="595" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="265" y="648" width="110" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_fresh_di" bpmnElement="f_fresh"><dc:Bounds x="302" y="522" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="205" y="533" width="92" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_phone_di" bpmnElement="f_phone" isMarkerVisible="true"><dc:Bounds x="415" y="595" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="395" y="648" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_no_di" bpmnElement="f_no"><dc:Bounds x="422" y="522" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="462" y="533" width="50" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_get_di" bpmnElement="f_get"><dc:Bounds x="530" y="585" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_ok_di" bpmnElement="f_ok" isMarkerVisible="true"><dc:Bounds x="705" y="595" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="757" y="628" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_keep_di" bpmnElement="f_keep"><dc:Bounds x="712" y="682" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="755" y="693" width="150" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_msg_di" bpmnElement="f_msg"><dc:Bounds x="832" y="522" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="875" y="510" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_save_di" bpmnElement="f_save"><dc:Bounds x="940" y="585" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="f_end_di" bpmnElement="f_end"><dc:Bounds x="1112" y="602" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1085" y="644" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_start_di" bpmnElement="d_start"><dc:Bounds x="202" y="832" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="160" y="874" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_on_di" bpmnElement="d_on" isMarkerVisible="true"><dc:Bounds x="315" y="825" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="295" y="808" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_stale_di" bpmnElement="d_stale" isMarkerVisible="true"><dc:Bounds x="465" y="825" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="435" y="795" width="110" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_alert_di" bpmnElement="d_alert" isMarkerVisible="true"><dc:Bounds x="615" y="825" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="595" y="808" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_black_di" bpmnElement="d_black"><dc:Bounds x="280" y="915" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_grey_di" bpmnElement="d_grey"><dc:Bounds x="430" y="915" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_small_di" bpmnElement="d_small"><dc:Bounds x="580" y="915" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_map_di" bpmnElement="d_map"><dc:Bounds x="740" y="815" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_end_di" bpmnElement="d_end"><dc:Bounds x="922" y="832" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="962" y="843" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="s0_di" bpmnElement="s0"><di:waypoint x="238" y="190"/><di:waypoint x="295" y="190"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s1_di" bpmnElement="s1"><di:waypoint x="320" y="165"/><di:waypoint x="320" y="103"/><bpmndi:BPMNLabel><dc:Bounds x="327" y="130" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s2_di" bpmnElement="s2"><di:waypoint x="345" y="190"/><di:waypoint x="405" y="190"/><bpmndi:BPMNLabel><dc:Bounds x="360" y="172" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s3_di" bpmnElement="s3"><di:waypoint x="238" y="300"/><di:waypoint x="430" y="300"/><di:waypoint x="430" y="215"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s4_di" bpmnElement="s4"><di:waypoint x="455" y="190"/><di:waypoint x="500" y="190"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s5_di" bpmnElement="s5"><di:waypoint x="620" y="190"/><di:waypoint x="675" y="190"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s6_di" bpmnElement="s6"><di:waypoint x="725" y="190"/><di:waypoint x="790" y="190"/><bpmndi:BPMNLabel><dc:Bounds x="745" y="172" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s7_di" bpmnElement="s7"><di:waypoint x="700" y="165"/><di:waypoint x="700" y="110"/><di:waypoint x="980" y="110"/><di:waypoint x="980" y="165"/><bpmndi:BPMNLabel><dc:Bounds x="745" y="92" width="182" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s8_di" bpmnElement="s8"><di:waypoint x="910" y="190"/><di:waypoint x="955" y="190"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s9_di" bpmnElement="s9"><di:waypoint x="1005" y="190"/><di:waypoint x="1065" y="190"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s10_di" bpmnElement="s10"><di:waypoint x="1115" y="190"/><di:waypoint x="1192" y="190"/><bpmndi:BPMNLabel><dc:Bounds x="1140" y="172" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s11_di" bpmnElement="s11"><di:waypoint x="1090" y="165"/><di:waypoint x="1090" y="68"/><bpmndi:BPMNLabel><dc:Bounds x="1097" y="130" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s12_di" bpmnElement="s12"><di:waypoint x="1072" y="50"/><di:waypoint x="430" y="50"/><di:waypoint x="430" y="165"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s13_di" bpmnElement="s13"><di:waypoint x="238" y="620"/><di:waypoint x="295" y="620"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s14_di" bpmnElement="s14"><di:waypoint x="320" y="595"/><di:waypoint x="320" y="558"/><bpmndi:BPMNLabel><dc:Bounds x="327" y="570" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s15_di" bpmnElement="s15"><di:waypoint x="345" y="620"/><di:waypoint x="415" y="620"/><bpmndi:BPMNLabel><dc:Bounds x="365" y="602" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s16_di" bpmnElement="s16"><di:waypoint x="440" y="595"/><di:waypoint x="440" y="558"/><bpmndi:BPMNLabel><dc:Bounds x="447" y="570" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s17_di" bpmnElement="s17"><di:waypoint x="465" y="620"/><di:waypoint x="530" y="620"/><bpmndi:BPMNLabel><dc:Bounds x="482" y="602" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s18_di" bpmnElement="s18"><di:waypoint x="650" y="620"/><di:waypoint x="705" y="620"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s19_di" bpmnElement="s19"><di:waypoint x="730" y="645"/><di:waypoint x="730" y="682"/><bpmndi:BPMNLabel><dc:Bounds x="710" y="655" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s20_di" bpmnElement="s20"><di:waypoint x="755" y="620"/><di:waypoint x="940" y="620"/><bpmndi:BPMNLabel><dc:Bounds x="860" y="602" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s21_di" bpmnElement="s21"><di:waypoint x="868" y="540"/><di:waypoint x="1000" y="540"/><di:waypoint x="1000" y="585"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s22_di" bpmnElement="s22"><di:waypoint x="1060" y="620"/><di:waypoint x="1112" y="620"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s23_di" bpmnElement="s23"><di:waypoint x="238" y="850"/><di:waypoint x="315" y="850"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s24_di" bpmnElement="s24"><di:waypoint x="340" y="875"/><di:waypoint x="340" y="915"/><bpmndi:BPMNLabel><dc:Bounds x="347" y="885" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s25_di" bpmnElement="s25"><di:waypoint x="365" y="850"/><di:waypoint x="465" y="850"/><bpmndi:BPMNLabel><dc:Bounds x="405" y="832" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s26_di" bpmnElement="s26"><di:waypoint x="490" y="875"/><di:waypoint x="490" y="915"/><bpmndi:BPMNLabel><dc:Bounds x="497" y="885" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s27_di" bpmnElement="s27"><di:waypoint x="515" y="850"/><di:waypoint x="615" y="850"/><bpmndi:BPMNLabel><dc:Bounds x="560" y="832" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s28_di" bpmnElement="s28"><di:waypoint x="640" y="875"/><di:waypoint x="640" y="915"/><bpmndi:BPMNLabel><dc:Bounds x="647" y="885" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s29_di" bpmnElement="s29"><di:waypoint x="665" y="850"/><di:waypoint x="740" y="850"/><bpmndi:BPMNLabel><dc:Bounds x="692" y="832" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s30_di" bpmnElement="s30"><di:waypoint x="860" y="850"/><di:waypoint x="922" y="850"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s31_di" bpmnElement="s31"><di:waypoint x="340" y="985"/><di:waypoint x="340" y="1010"/><di:waypoint x="940" y="1010"/><di:waypoint x="940" y="868"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s32_di" bpmnElement="s32"><di:waypoint x="490" y="985"/><di:waypoint x="490" y="1010"/><di:waypoint x="940" y="1010"/><di:waypoint x="940" y="868"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s33_di" bpmnElement="s33"><di:waypoint x="640" y="985"/><di:waypoint x="640" y="1010"/><di:waypoint x="940" y="1010"/><di:waypoint x="940" y="868"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="m0_di" bpmnElement="m0"><di:waypoint x="545" y="225"/><di:waypoint x="545" y="400"/><bpmndi:BPMNLabel><dc:Bounds x="505" y="375" width="32.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="m1_di" bpmnElement="m1"><di:waypoint x="575" y="400"/><di:waypoint x="575" y="225"/><bpmndi:BPMNLabel><dc:Bounds x="582" y="375" width="78" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="m2_di" bpmnElement="m2"><di:waypoint x="575" y="585"/><di:waypoint x="575" y="460"/><bpmndi:BPMNLabel><dc:Bounds x="535" y="468" width="32.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="m3_di" bpmnElement="m3"><di:waypoint x="605" y="460"/><di:waypoint x="605" y="585"/><bpmndi:BPMNLabel><dc:Bounds x="612" y="468" width="78" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="m4_di" bpmnElement="m4"><di:waypoint x="850" y="225"/><di:waypoint x="850" y="522"/><bpmndi:BPMNLabel><dc:Bounds x="857" y="420" width="78" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

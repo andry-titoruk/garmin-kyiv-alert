@@ -206,8 +206,9 @@ module Scene {
         dc.fillRectangle(x + 3, y + 3, (22 * pct / 100).toNumber(), 9);
     }
 
-    function info(dc as Dc, time as String, date as String, hr as String, steps as String, bat as Number,
-                  alert as Number, region as Number, fTime as FontType, fText as FontType, fSmall as FontType) as Void {
+    // Час, дата й мала мапа: у буфер разом із панорамою
+    function fixed(dc as Dc, time as String, date as String, alert as Number, region as Number,
+                   fTime as FontType, fText as FontType, fSmall as FontType) as Void {
         dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
         dc.drawText(227, 78, fText, date, 5);
         dc.drawText(202, 148, fTime, time, 5);
@@ -219,6 +220,10 @@ module Scene {
         }
         heart(dc, 118, 374);
         step(dc, 206, 370);
+    }
+
+    // Показники, що змінюються щосекунди
+    function live(dc as Dc, hr as String, steps as String, bat as Number, fText as FontType, fSmall as FontType) as Void {
         dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
         dc.drawText(136, 374, fText, hr, 6);
         dc.drawText(222, 374, fText, steps, 6);

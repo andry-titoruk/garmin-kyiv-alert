@@ -1,3 +1,5 @@
 <strings>
     <string id="AppName">Тривога Київ</string>
+    <string id="LinkLabel">kyiv-alert-link</string>
+    <string id="LinkShort">alert</string>
 </strings>
