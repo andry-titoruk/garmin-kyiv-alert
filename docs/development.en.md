@@ -16,7 +16,7 @@
 | `apps/kyiv-face/source/FaceView.mc`, `Scene.mc` | Slow layer (skyline, time, map) and fast layer (heart rate, steps, battery) |
 | `shared/source/Link.mc` | Encoding of the string passed between the apps |
 | `shared/source/Schedule.mc` | Background requests at :00, :05, :10 |
-| `shared/source/AlertState.mc`, `AlertDraw.mc` | Alert state and the large map, shared by both apps |
+| `shared/source/AlertState.mc`, `AlertDraw.mc` | Alert state, the widget's large map (`screen`) and the watch face's small map (`badge`) |
 
 ## `kyiv-alert` response
 
@@ -55,6 +55,7 @@ The `?from=background|widget|face` parameter shows in the function logs who made
 - The `neptun.in.ua` credit next to the data is mandatory. Poll NEPTUN at most once every 5 seconds.
 - Garmin allows one background request every 5 minutes. Do not re-register a healthy schedule, or one update is lost.
 - `fillPolygon` takes at most 64 points. Memory: 124 KB for the watch face, 64 KB for a background process.
+- The watch face never turns into a full-screen map: the small map shows the alert, and the large one is in the widget only.
 - The order of oblasts and raions must match in `core.ts` and `Outlines.mc`.
 
 ## Testing changes

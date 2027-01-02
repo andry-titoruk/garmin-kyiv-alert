@@ -28,13 +28,10 @@ module AlertDraw {
         return [0x23282F, 0x08473A, 0x5A4C00, 0x6B1F1F, 0x8F7900, 0xA82A2A][status];
     }
 
-    // Мапа-індикатор області. Крапка: Київ. state з AlertState.code, region з AlertState.region
+    // Мапа-індикатор на циферблаті. Заливка: лише область, крапка: лише Київ.
+    // state з AlertState.code, region з AlertState.region
     function badge(dc as Dc, cx as Number, cy as Number, state as Number, region as Number, font as FontType) as Void {
-        var color = 0x4A5568;
-        if (state == 1) { color = 0x1D9E75; }
-        if (state >= 2) { color = 0xD98A14; }
-        if (state >= 2 && (region == 2 || region == 4)) { color = 0xE0B400; }
-        if (state >= 2 && (region == 3 || region == 5)) { color = 0xE24B4A; }
+        var color = state == 0 ? 0x4A5568 : [0x4A5568, 0x1D9E75, 0xE0B400, 0xE24B4A, 0xE0B400, 0xE24B4A][region];
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         var pts = outline(cx, cy, 0.25);
         dc.fillPolygon(pts);
@@ -45,10 +42,11 @@ module AlertDraw {
             dc.drawText(cx + 3, cy + 2, font, "?", 5);
             return;
         }
-        // Зелена крапка: у самому Києві тривоги немає
-        dc.fillCircle(cx, cy, 7);
-        dc.setColor(state <= 2 ? 0x0F8A5F : 0xE24B4A, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx, cy, 5);
+        // Зелена крапка: у самому Києві тривоги немає. Під час тривоги в Києві вона більша.
+        var r = state >= 3 ? 9 : 5;
+        dc.fillCircle(cx, cy, r + 2);
+        dc.setColor(state <= 2 ? 0x0F8A5F : (state == 4 ? 0xFFD60A : 0xE24B4A), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, r);
     }
 
     function typeName(code as Number) as String {

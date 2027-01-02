@@ -6,11 +6,11 @@ Two apps for the Garmin Forerunner 970: a widget with a live map of air-raid ale
 
 | Day | Night, daily goal reached | Alert in Kyiv |
 |:---:|:---:|:---:|
-| ![Watch face by day](docs/images/face-day.png) | ![Watch face at night](docs/images/face-night.png) | ![Alert screen](docs/images/map-alert.png) |
+| ![Watch face by day](docs/images/face-day.png) | ![Watch face at night](docs/images/face-night.png) | ![Watch face during an alert](docs/images/face-alert.png) |
 
-| Oblast map | Kyiv zoomed in | Legend | Detailed help |
-|:---:|:---:|:---:|:---:|
-| ![Oblast map](docs/images/map-calm.png) | ![Kyiv zoomed in](docs/images/map-zoom.png) | ![Legend page](docs/images/legend.png) | ![Updates help page](docs/images/help-updates.png) |
+| Widget: oblast map | Alert in Kyiv | Kyiv zoomed in | Legend | Detailed help |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Oblast map](docs/images/map-calm.png) | ![Map during an alert](docs/images/map-alert.png) | ![Kyiv zoomed in](docs/images/map-zoom.png) | ![Legend page](docs/images/legend.png) | ![Updates help page](docs/images/help-updates.png) |
 
 *Connect IQ simulator screenshots with test alerts and targets.*
 
@@ -40,7 +40,7 @@ Commands and troubleshooting: [docs/guide.en.md](docs/guide.en.md).
 **Watch face**
 - Day, twilight and night computed on the watch from the sun's position over Kyiv, plus the real moon phase.
 - At night the windows light up once the daily step or floor goal is met. The yellow ring shows step progress.
-- A small oblast map with a separate dot for Kyiv, and a full-screen map during an alert in Kyiv.
+- A small map at the upper right: the fill shows the oblast, the dot shows Kyiv (green, yellow or red). The dot is larger during an alert in Kyiv. The large map is in the widget only.
 - A fully black screen at rest to save battery.
 
 ## How it works
@@ -70,7 +70,7 @@ An app's background process has 64 KB of memory and can pass on about 8 KB, so t
 **Platform constraints**
 - `fillPolygon` accepts at most 64 points, so outlines are simplified and split. Shared borders are simplified once, which leaves no gaps between neighbours.
 - The skyline and alert map are drawn into a buffer once a minute or when new data arrives, not every second.
-- The alert screen on the watch face uses about 66 of 124 KB of memory.
+- The watch face uses about 47 of 124 KB of memory.
 
 ## Tech stack
 

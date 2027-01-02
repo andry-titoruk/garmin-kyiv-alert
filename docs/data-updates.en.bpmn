@@ -38,7 +38,7 @@
 <bpmn:sequenceFlow id="s12" sourceRef="w_wait" targetRef="w_join"/>
 </bpmn:process>
 <bpmn:process id="Face" isExecutable="false">
-<bpmn:laneSet id="LS"><bpmn:lane id="L_data" name="Getting data"><bpmn:flowNodeRef>f_timer</bpmn:flowNodeRef><bpmn:flowNodeRef>f_old</bpmn:flowNodeRef><bpmn:flowNodeRef>f_fresh</bpmn:flowNodeRef><bpmn:flowNodeRef>f_phone</bpmn:flowNodeRef><bpmn:flowNodeRef>f_no</bpmn:flowNodeRef><bpmn:flowNodeRef>f_get</bpmn:flowNodeRef><bpmn:flowNodeRef>f_ok</bpmn:flowNodeRef><bpmn:flowNodeRef>f_keep</bpmn:flowNodeRef><bpmn:flowNodeRef>f_msg</bpmn:flowNodeRef><bpmn:flowNodeRef>f_save</bpmn:flowNodeRef><bpmn:flowNodeRef>f_end</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="L_show" name="Display"><bpmn:flowNodeRef>d_start</bpmn:flowNodeRef><bpmn:flowNodeRef>d_on</bpmn:flowNodeRef><bpmn:flowNodeRef>d_stale</bpmn:flowNodeRef><bpmn:flowNodeRef>d_alert</bpmn:flowNodeRef><bpmn:flowNodeRef>d_black</bpmn:flowNodeRef><bpmn:flowNodeRef>d_grey</bpmn:flowNodeRef><bpmn:flowNodeRef>d_small</bpmn:flowNodeRef><bpmn:flowNodeRef>d_map</bpmn:flowNodeRef><bpmn:flowNodeRef>d_end</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+<bpmn:laneSet id="LS"><bpmn:lane id="L_data" name="Getting data"><bpmn:flowNodeRef>f_timer</bpmn:flowNodeRef><bpmn:flowNodeRef>f_old</bpmn:flowNodeRef><bpmn:flowNodeRef>f_fresh</bpmn:flowNodeRef><bpmn:flowNodeRef>f_phone</bpmn:flowNodeRef><bpmn:flowNodeRef>f_no</bpmn:flowNodeRef><bpmn:flowNodeRef>f_get</bpmn:flowNodeRef><bpmn:flowNodeRef>f_ok</bpmn:flowNodeRef><bpmn:flowNodeRef>f_keep</bpmn:flowNodeRef><bpmn:flowNodeRef>f_msg</bpmn:flowNodeRef><bpmn:flowNodeRef>f_save</bpmn:flowNodeRef><bpmn:flowNodeRef>f_end</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="L_show" name="Display"><bpmn:flowNodeRef>d_start</bpmn:flowNodeRef><bpmn:flowNodeRef>d_on</bpmn:flowNodeRef><bpmn:flowNodeRef>d_stale</bpmn:flowNodeRef><bpmn:flowNodeRef>d_black</bpmn:flowNodeRef><bpmn:flowNodeRef>d_grey</bpmn:flowNodeRef><bpmn:flowNodeRef>d_small</bpmn:flowNodeRef><bpmn:flowNodeRef>d_end</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
 <bpmn:startEvent id="f_timer" name="Every 5 min"><bpmn:outgoing>s13</bpmn:outgoing><bpmn:timerEventDefinition><bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/PT5M</bpmn:timeCycle></bpmn:timerEventDefinition></bpmn:startEvent>
 <bpmn:exclusiveGateway id="f_old" name="Widget sending data?"><bpmn:incoming>s13</bpmn:incoming><bpmn:outgoing>s14</bpmn:outgoing><bpmn:outgoing>s15</bpmn:outgoing></bpmn:exclusiveGateway>
 <bpmn:endEvent id="f_fresh" name="No request needed"><bpmn:incoming>s14</bpmn:incoming></bpmn:endEvent>
@@ -53,12 +53,10 @@
 <bpmn:startEvent id="d_start" name="New data, new minute or screen woken"><bpmn:outgoing>s23</bpmn:outgoing><bpmn:conditionalEventDefinition><bpmn:condition xsi:type="bpmn:tFormalExpression">new data, new minute or screen woken</bpmn:condition></bpmn:conditionalEventDefinition></bpmn:startEvent>
 <bpmn:exclusiveGateway id="d_on" name="Screen active?"><bpmn:incoming>s23</bpmn:incoming><bpmn:outgoing>s24</bpmn:outgoing><bpmn:outgoing>s25</bpmn:outgoing></bpmn:exclusiveGateway>
 <bpmn:exclusiveGateway id="d_stale" name="Data missing or over 15 min old?"><bpmn:incoming>s25</bpmn:incoming><bpmn:outgoing>s26</bpmn:outgoing><bpmn:outgoing>s27</bpmn:outgoing></bpmn:exclusiveGateway>
-<bpmn:exclusiveGateway id="d_alert" name="Alert in Kyiv?"><bpmn:incoming>s27</bpmn:incoming><bpmn:outgoing>s28</bpmn:outgoing><bpmn:outgoing>s29</bpmn:outgoing></bpmn:exclusiveGateway>
-<bpmn:task id="d_black" name="Black screen"><bpmn:incoming>s24</bpmn:incoming><bpmn:outgoing>s31</bpmn:outgoing></bpmn:task>
-<bpmn:task id="d_grey" name="Grey map with “?”"><bpmn:incoming>s26</bpmn:incoming><bpmn:outgoing>s32</bpmn:outgoing></bpmn:task>
-<bpmn:task id="d_small" name="Skyline and small oblast map"><bpmn:incoming>s28</bpmn:incoming><bpmn:outgoing>s33</bpmn:outgoing></bpmn:task>
-<bpmn:task id="d_map" name="Full-screen alert map"><bpmn:incoming>s29</bpmn:incoming><bpmn:outgoing>s30</bpmn:outgoing></bpmn:task>
-<bpmn:endEvent id="d_end" name="Shown"><bpmn:incoming>s30</bpmn:incoming><bpmn:incoming>s31</bpmn:incoming><bpmn:incoming>s32</bpmn:incoming><bpmn:incoming>s33</bpmn:incoming></bpmn:endEvent>
+<bpmn:task id="d_black" name="Black screen"><bpmn:incoming>s24</bpmn:incoming><bpmn:outgoing>s29</bpmn:outgoing></bpmn:task>
+<bpmn:task id="d_grey" name="Skyline, small map grey with “?”"><bpmn:incoming>s26</bpmn:incoming><bpmn:outgoing>s30</bpmn:outgoing></bpmn:task>
+<bpmn:task id="d_small" name="Skyline, small map shows the alert"><bpmn:incoming>s27</bpmn:incoming><bpmn:outgoing>s28</bpmn:outgoing></bpmn:task>
+<bpmn:endEvent id="d_end" name="Shown"><bpmn:incoming>s28</bpmn:incoming><bpmn:incoming>s29</bpmn:incoming><bpmn:incoming>s30</bpmn:incoming></bpmn:endEvent>
 <bpmn:sequenceFlow id="s13" sourceRef="f_timer" targetRef="f_old"/>
 <bpmn:sequenceFlow id="s14" name="yes" sourceRef="f_old" targetRef="f_fresh"/>
 <bpmn:sequenceFlow id="s15" name="no" sourceRef="f_old" targetRef="f_phone"/>
@@ -73,13 +71,10 @@
 <bpmn:sequenceFlow id="s24" name="no" sourceRef="d_on" targetRef="d_black"/>
 <bpmn:sequenceFlow id="s25" name="yes" sourceRef="d_on" targetRef="d_stale"/>
 <bpmn:sequenceFlow id="s26" name="yes" sourceRef="d_stale" targetRef="d_grey"/>
-<bpmn:sequenceFlow id="s27" name="no" sourceRef="d_stale" targetRef="d_alert"/>
-<bpmn:sequenceFlow id="s28" name="no" sourceRef="d_alert" targetRef="d_small"/>
-<bpmn:sequenceFlow id="s29" name="yes" sourceRef="d_alert" targetRef="d_map"/>
-<bpmn:sequenceFlow id="s30" sourceRef="d_map" targetRef="d_end"/>
-<bpmn:sequenceFlow id="s31" sourceRef="d_black" targetRef="d_end"/>
-<bpmn:sequenceFlow id="s32" sourceRef="d_grey" targetRef="d_end"/>
-<bpmn:sequenceFlow id="s33" sourceRef="d_small" targetRef="d_end"/>
+<bpmn:sequenceFlow id="s27" name="no" sourceRef="d_stale" targetRef="d_small"/>
+<bpmn:sequenceFlow id="s28" sourceRef="d_small" targetRef="d_end"/>
+<bpmn:sequenceFlow id="s29" sourceRef="d_black" targetRef="d_end"/>
+<bpmn:sequenceFlow id="s30" sourceRef="d_grey" targetRef="d_end"/>
 </bpmn:process>
 <bpmndi:BPMNDiagram id="Dg"><bpmndi:BPMNPlane id="Pl" bpmnElement="C">
 <bpmndi:BPMNShape id="P_widget_di" bpmnElement="P_widget" isHorizontal="true"><dc:Bounds x="100" y="10" width="1200" height="360"/></bpmndi:BPMNShape>
@@ -113,11 +108,9 @@
 <bpmndi:BPMNShape id="d_start_di" bpmnElement="d_start"><dc:Bounds x="202" y="832" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="160" y="874" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="d_on_di" bpmnElement="d_on" isMarkerVisible="true"><dc:Bounds x="315" y="825" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="295" y="808" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="d_stale_di" bpmnElement="d_stale" isMarkerVisible="true"><dc:Bounds x="465" y="825" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="435" y="795" width="110" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="d_alert_di" bpmnElement="d_alert" isMarkerVisible="true"><dc:Bounds x="615" y="825" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="595" y="808" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="d_black_di" bpmnElement="d_black"><dc:Bounds x="280" y="915" width="120" height="70"/></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="d_grey_di" bpmnElement="d_grey"><dc:Bounds x="430" y="915" width="120" height="70"/></bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="d_small_di" bpmnElement="d_small"><dc:Bounds x="580" y="915" width="120" height="70"/></bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="d_map_di" bpmnElement="d_map"><dc:Bounds x="740" y="815" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_small_di" bpmnElement="d_small"><dc:Bounds x="620" y="815" width="120" height="70"/></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="d_end_di" bpmnElement="d_end"><dc:Bounds x="922" y="832" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="962" y="843" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
 <bpmndi:BPMNEdge id="s0_di" bpmnElement="s0"><di:waypoint x="238" y="190"/><di:waypoint x="295" y="190"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="s1_di" bpmnElement="s1"><di:waypoint x="320" y="165"/><di:waypoint x="320" y="103"/><bpmndi:BPMNLabel><dc:Bounds x="327" y="130" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
@@ -146,13 +139,10 @@
 <bpmndi:BPMNEdge id="s24_di" bpmnElement="s24"><di:waypoint x="340" y="875"/><di:waypoint x="340" y="915"/><bpmndi:BPMNLabel><dc:Bounds x="347" y="885" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="s25_di" bpmnElement="s25"><di:waypoint x="365" y="850"/><di:waypoint x="465" y="850"/><bpmndi:BPMNLabel><dc:Bounds x="405" y="832" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="s26_di" bpmnElement="s26"><di:waypoint x="490" y="875"/><di:waypoint x="490" y="915"/><bpmndi:BPMNLabel><dc:Bounds x="497" y="885" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-<bpmndi:BPMNEdge id="s27_di" bpmnElement="s27"><di:waypoint x="515" y="850"/><di:waypoint x="615" y="850"/><bpmndi:BPMNLabel><dc:Bounds x="560" y="832" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-<bpmndi:BPMNEdge id="s28_di" bpmnElement="s28"><di:waypoint x="640" y="875"/><di:waypoint x="640" y="915"/><bpmndi:BPMNLabel><dc:Bounds x="647" y="885" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-<bpmndi:BPMNEdge id="s29_di" bpmnElement="s29"><di:waypoint x="665" y="850"/><di:waypoint x="740" y="850"/><bpmndi:BPMNLabel><dc:Bounds x="692" y="832" width="19.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-<bpmndi:BPMNEdge id="s30_di" bpmnElement="s30"><di:waypoint x="860" y="850"/><di:waypoint x="922" y="850"/></bpmndi:BPMNEdge>
-<bpmndi:BPMNEdge id="s31_di" bpmnElement="s31"><di:waypoint x="340" y="985"/><di:waypoint x="340" y="1010"/><di:waypoint x="940" y="1010"/><di:waypoint x="940" y="868"/></bpmndi:BPMNEdge>
-<bpmndi:BPMNEdge id="s32_di" bpmnElement="s32"><di:waypoint x="490" y="985"/><di:waypoint x="490" y="1010"/><di:waypoint x="940" y="1010"/><di:waypoint x="940" y="868"/></bpmndi:BPMNEdge>
-<bpmndi:BPMNEdge id="s33_di" bpmnElement="s33"><di:waypoint x="640" y="985"/><di:waypoint x="640" y="1010"/><di:waypoint x="940" y="1010"/><di:waypoint x="940" y="868"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s27_di" bpmnElement="s27"><di:waypoint x="515" y="850"/><di:waypoint x="620" y="850"/><bpmndi:BPMNLabel><dc:Bounds x="560" y="832" width="13" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s28_di" bpmnElement="s28"><di:waypoint x="740" y="850"/><di:waypoint x="922" y="850"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s29_di" bpmnElement="s29"><di:waypoint x="340" y="985"/><di:waypoint x="340" y="1010"/><di:waypoint x="940" y="1010"/><di:waypoint x="940" y="868"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="s30_di" bpmnElement="s30"><di:waypoint x="490" y="985"/><di:waypoint x="490" y="1010"/><di:waypoint x="940" y="1010"/><di:waypoint x="940" y="868"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="m0_di" bpmnElement="m0"><di:waypoint x="545" y="225"/><di:waypoint x="545" y="400"/><bpmndi:BPMNLabel><dc:Bounds x="491" y="375" width="45.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="m1_di" bpmnElement="m1"><di:waypoint x="575" y="400"/><di:waypoint x="575" y="225"/><bpmndi:BPMNLabel><dc:Bounds x="582" y="375" width="117" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="m2_di" bpmnElement="m2"><di:waypoint x="575" y="585"/><di:waypoint x="575" y="460"/><bpmndi:BPMNLabel><dc:Bounds x="521" y="468" width="45.5" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>

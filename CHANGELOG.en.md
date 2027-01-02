@@ -2,6 +2,23 @@
 
 [Українська версія](CHANGELOG.md)
 
+## 2027-01-02: the watch face stays on screen during an alert
+
+**Problem:** during an alert in Kyiv, the watch face itself drew a full-screen map. It looked like the widget, so it seemed impossible to get back to the watch face.
+
+| What | Before | After |
+|---|---|---|
+| Main screen during an alert in Kyiv | A large map instead of the watch face | The normal watch face with time, heart rate, steps and battery |
+| Where the watch face shows the alert | On the large map | On the small map at the upper right |
+| Large map with targets | Watch face and widget | Widget only, opened the usual way |
+| Kyiv dot on the small map | Red at any level | Yellow or red by level, larger during an alert |
+| Oblast when only Kyiv is under alert | Orange | Green: the fill shows the oblast only |
+| Watch face memory during an alert | 66.0 KB | 46.8 KB |
+
+Checked in the simulator with test data: yellow and red levels in Kyiv, different oblast states, missing data, and entering and leaving sleep during an alert. Not checked on the watch yet.
+
+**Updating:** rebuild and copy the watch face only. The widget and the function have not changed.
+
 ## 2027-01-01: reliability, battery and detailed help
 
 ### Why

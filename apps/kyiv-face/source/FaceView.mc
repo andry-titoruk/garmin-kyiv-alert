@@ -9,7 +9,6 @@ import Toybox.WatchUi;
 
 class FaceView extends WatchUi.WatchFace {
     private var _time as FontType;
-    private var _mid as FontType;
     private var _text as FontType;
     private var _small as FontType;
     private var _sleep as Boolean = false;
@@ -28,7 +27,6 @@ class FaceView extends WatchUi.WatchFace {
     function initialize() {
         WatchFace.initialize();
         _time = WatchUi.loadResource(Rez.Fonts.Time) as FontType;
-        _mid = WatchUi.loadResource(Rez.Fonts.Mid) as FontType;
         _text = WatchUi.loadResource(Rez.Fonts.Text) as FontType;
         _small = WatchUi.loadResource(Rez.Fonts.Small) as FontType;
     }
@@ -77,7 +75,6 @@ class FaceView extends WatchUi.WatchFace {
         }
         dc.setAntiAlias(true);
         background(dc);
-        if (_alert >= 3) { return; }
 
         var am = ActivityMonitor.getInfo();
         var steps = am.steps != null ? am.steps : 0;
@@ -107,15 +104,11 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     private function paint(dc as Dc) as Void {
-        if (_alert >= 3) {
-            AlertDraw.screen(dc, _clock, _data, false, _mid, _text, _small);
-            return;
-        }
         Scene.draw(dc, _sun, _moon, _met);
         Scene.fixed(dc, _clock, _date, _alert, AlertState.region(_data, 0), _time, _text, _small);
     }
 
-    // Панорама або мапа тривоги зберігається в буфері, щоб берегти батарею
+    // Панорама з малою мапою зберігається в буфері, щоб берегти батарею
     private function background(dc as Dc) as Void {
         var bmp = _scene != null ? _scene.get() as BufferedBitmap? : null;
         if (bmp == null) {
